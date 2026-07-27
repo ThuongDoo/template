@@ -19,9 +19,13 @@ templates/{templateId}     doc: (owned by the back office, not read by this app)
 websites/{websiteId}       doc: { ownerId, templateId, config }
 ```
 
-`websiteId` comes from `VITE_WEBSITE_ID`. `config` is stored as a **JSON
-string** (not a Firestore map) and parsed on read — see
-[`src/lib/content.js`](src/lib/content.js). Current shape, rendered by
+`websiteId` comes from `VITE_WEBSITE_ID`. `config` is a native Firestore map
+(the back office writes it that way so it's browsable/editable directly in
+the Firestore console, not an opaque blob). Older docs may still have it as
+a JSON string from before that change — `useWebsiteConfig` in
+[`src/lib/content.js`](src/lib/content.js) tolerates both, so nothing here
+needs to change again once every site has been re-saved at least once in
+the editor. Current shape, rendered by
 [`src/pages/SitePage.jsx`](src/pages/SitePage.jsx):
 
 ```json

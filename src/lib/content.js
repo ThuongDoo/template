@@ -5,8 +5,17 @@ import { websiteId } from './site'
 
 const websiteRef = doc(db, 'websites', websiteId)
 
+// `config` is now written as a native Firestore map by the editor. Older
+// docs still have it as a JSON string, so this tolerates both — a site
+// keeps rendering under the old format until it's next saved in the editor
+// (which upgrades it to the map form).
+function parseConfig(raw) {
+  if (raw == null) return null
+  if (typeof raw !== 'string') return raw
+  return JSON.parse(raw)
+}
+
 // Live read-only view of this deployment's `websites/{websiteId}` doc.
-// `config` is stored as a JSON string, so it's parsed before being handed back.
 export function useWebsiteConfig() {
   const [config, setConfig] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -22,7 +31,7 @@ export function useWebsiteConfig() {
           return
         }
         try {
-          setConfig(JSON.parse(snapshot.data().config))
+          setConfig(parseConfig(snapshot.data().config))
           setError(null)
         } catch {
           setError(new Error('Trường config không phải JSON hợp lệ.'))
